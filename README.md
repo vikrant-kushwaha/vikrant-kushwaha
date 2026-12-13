@@ -1,19 +1,23 @@
 <!-- ░░░░░░░░░░░░░░░░░░░  CYBERPUNK HERO BANNER  ░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=venom&color=0:0d1117,15:1a1b27,30:0f3460,50:16213e,70:533483,85:e94560,100:0d1117&height=300&section=header&text=VIKRANT%20PRASAD&fontColor=00d2ff&fontSize=70&fontAlignY=35&desc=Senior%20Java%20Full%20Stack%20Developer%20%7C%20Distributed%20Systems%20%7C%20Banking%20Domain&descAlignY=55&descSize=16&descColor=7f8c8d&animation=twinkling&stroke=00d2ff&strokeWidth=1" width="100%"/>
+  <img src="https://capsule-render.vercel.app/api?type=venom&color=0:0d1117,15:1a1b27,30:0f3460,50:16213e,70:533483,85:e94560,100:0d1117&height=300&section=header&text=VIKRANT%20PRASAD&fontColor=00d2ff&fontSize=70&fontAlignY=35&desc=GenAI%20and%20RAG%20Developer%20%7C%20Senior%20Java%20Backend%20Developer%20%7C%20Distributed%20Systems%20%7C%20Banking%20Domain&descAlignY=55&descSize=16&descColor=7f8c8d&animation=twinkling&stroke=00d2ff&strokeWidth=1" width="100%"/>
+</p>
+<!-- ░░░░░░░░░░░░░░░░░░░  CYBERPUNK HERO BANNER  ░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=venom&color=0:0d1117,15:1a1b27,30:0f3460,50:16213e,70:533483,85:e94560,100:0d1117&height=300&section=header&text=VIKRANT%20PRASAD&fontColor=00d2ff&fontSize=70&fontAlignY=35&desc=GenAI%20%26%20RAG%20Developer%20%7C%20Java%20Backend%20Engineer%20%7C%20Banking%20Domain&descAlignY=55&descSize=16&descColor=7f8c8d&animation=twinkling&stroke=00d2ff&strokeWidth=1" width="100%"/>
 </p>
 
 <!-- ░░░░░░░░░░░░░░░░░░░░  ANIMATED TYPING EFFECT  ░░░░░░░░░░░░░░░░░░░░░░░ -->
 <p align="center">
   <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.demolab.com/?font=JetBrains+Mono&weight=700&size=22&duration=2500&pause=800&color=00D2FF&center=true&vCenter=true&multiline=true&repeat=true&width=800&height=120&lines=%E2%9A%A1+40M%2B+Records+Processed%2FDay+%7C+84%2B+Microservices+%7C+99%25+Uptime;%F0%9F%94%A5+Java+%7C+Spring+Boot+%7C+Kafka+%7C+Microservices+%7C+CDC;+Banking+Domain;" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.demolab.com/?font=JetBrains+Mono&weight=700&size=22&duration=2500&pause=800&color=00D2FF&center=true&vCenter=true&multiline=true&repeat=true&width=800&height=120&lines=%F0%9F%A4%96+GenAI+%7C+RAG+%7C+LLMs+%7C+Qdrant+%7C+LangChain+%7C+LangGraph;%E2%9A%A1+Java+%7C+Spring+Boot+%7C+Kafka+%7C+Microservices+%7C+CDC;40M%2B+Records+Processed%2FDay+%7C+Banking+Technology;" alt="Typing SVG" />
   </a>
 </p>
 
 <!-- ░░░░░░░░░░░░░░░░░  FUTURISTIC ROLE TAGLINE  ░░░░░░░░░░░░░░░░░░░░░░░░░ -->
 <h3 align="center">
   <img src="https://media.giphy.com/media/iY8CRBdQXODJSCERIr/giphy.gif" width="28"> &nbsp;
-  <samp>Backend Engineer · Full Stack Developer · Data Pipeline Architect · Banking Tech </samp>
+  <samp>GenAI & RAG Developer · Java Backend Engineer · Data Pipeline Developer · Banking Tech </samp>
 </h3>
 
 <!-- ░░░░░░░░░░░░░░░░░  QUICK NAV BADGES  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
@@ -31,7 +35,7 @@
     <img src="https://img.shields.io/badge/🔥_Banking_Systems-16213e?style=for-the-badge&logoColor=white" />
   </a>&nbsp;
   <a href="#-professional-experience">
-    <img src="https://img.shields.io/badge/💼_4+_Years_Exp-0f3460?style=for-the-badge&logoColor=white" />
+    <img src="https://img.shields.io/badge/🤖_GenAI_&_RAG-0f3460?style=for-the-badge&logoColor=white" />
   </a>
 </p>
 
@@ -58,11 +62,13 @@
 
 ```js
 const vikrantPrasad = {
-    role: "Senior Java Full Stack Developer",
-    experience: "4+ years",
+    role: "GenAI & RAG Developer | Java Backend Engineer",
+    experience: "4.7+ years overall | 2+ years in GenAI & RAG",
     company: "Infosys Limited",
     specialization: [
-        "Java Full Stack Development",
+        "Generative AI & Retrieval-Augmented Generation (RAG)",
+        "Python Backend Development with FastAPI",
+        "Java Backend & Microservices",
         "Real-Time Data Pipelines",
         "Banking Technology"
     ],
@@ -74,14 +80,14 @@ const vikrantPrasad = {
 <br>
 
 - 🔭 **Currently Working On:** Real-time Banking Data Processing & CDC Pipelines
-- 🌱 **Currently Learning:** Advanced Kafka Streams & Microservices Architecture
+- 🌱 **Currently Working With:** Python, FastAPI, LangChain, LangGraph, OpenAI GPT, Qdrant & RAG workflows
 - 👨‍💻 **Daily Impact:** Processing 40M+ records/day across banking systems
-- 💬 **Ask Me About:** Java, Spring Boot, Kafka, System Design, Banking Domain
+- 💬 **Ask Me About:** GenAI, RAG, LLM integration, embeddings, vector search, reranking, FastAPI, Java, Spring Boot & Kafka
 - ⚡ **Fun Fact:** Led migration of 100M+ legacy records and still optimizing systems 😄
 
 <br>
 
-> 💡 **I implement and involved in design of high-scale data processing systems, ensuring reliability and performance in banking environments.**
+> 💡 **I build backend and AI-powered knowledge systems—from scalable Java/Kafka data pipelines to Python-based RAG applications that retrieve relevant enterprise knowledge and generate context-aware answers.**
 
 <br clear="both">
 
@@ -238,6 +244,14 @@ flowchart LR
 <tr>
 <td width="50%">
 
+### 🤖 Generative AI & RAG
+- 🧠 **LLM Integration** — OpenAI GPT API and prompt engineering
+- 🔎 **Retrieval-Augmented Generation (RAG)** — Context-aware enterprise knowledge question answering
+- 🧬 **Embeddings & Vector Search** — Semantic retrieval and Qdrant indexing
+- 🎯 **Reranking** — Refine retrieved passages before LLM generation
+- 🔗 **LangChain & LangGraph** — Retrieval, prompt, and workflow orchestration
+- ⚡ **FastAPI & Pydantic** — API development, schemas, and request validation
+
 ### ⚙️ Backend (Java + Spring + Kafka)
 - ☕ **Java 8+** — Core language with deep JVM expertise
 - 🍃 **Spring Boot** — 84+ production microservices
@@ -291,7 +305,7 @@ flowchart LR
 <tr>
 <td align="center"><b>⚙️ Backend</b></td>
 <td>
-  <img src="https://skillicons.dev/icons?i=java,spring,python&theme=dark" />
+  <img src="https://skillicons.dev/icons?i=java,spring,python&theme=dark" /><br>\n  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" />\n  <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=chainlink&logoColor=white" />\n  <img src="https://img.shields.io/badge/LangGraph-6B46C1?style=flat-square" />\n  <img src="https://img.shields.io/badge/OpenAI_GPT-412991?style=flat-square&logo=openai&logoColor=white" />\n  <img src="https://img.shields.io/badge/Qdrant-DC244C?style=flat-square" />
 </td>
 </tr>
 <tr>
@@ -345,6 +359,32 @@ flowchart LR
 <p align="center">
   <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,14,16,18,20&height=2&section=header" width="100%"/>
 </p>
+
+<table>
+<tr>
+<td width="100%">
+
+<h3 align="center">🤖 GenAI-Powered L1 Support Knowledge Assistant (RAG)</h3>
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white"/>
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white"/>
+  <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square"/>
+  <img src="https://img.shields.io/badge/LangGraph-6B46C1?style=flat-square"/>
+  <img src="https://img.shields.io/badge/OpenAI_GPT-412991?style=flat-square&logo=openai&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Qdrant-DC244C?style=flat-square"/>
+</p>
+
+- 🧠 Contributing to an enterprise knowledge assistant for banking L1 support teams.
+- 📚 Integrating internal PDF documents, PowerPoint presentations, and database resources into the RAG knowledge base.
+- ⚡ Developing FastAPI endpoints and backend services for document retrieval and LLM-powered question answering.
+- 🧬 Generating embeddings and indexing knowledge content in Qdrant for semantic vector retrieval.
+- 🔎 Implementing query-time retrieval and reranking to select relevant context for user questions.
+- 💬 Integrating OpenAI GPT with retrieved context to generate context-aware responses.
+- 🔗 Using LangChain, LangGraph, and Pydantic for retrieval orchestration, workflow design, and API validation.
+
+</td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -510,6 +550,11 @@ timeline
 
 | Area | Impact |
 |------|--------|
+| **GenAI & RAG Assistant** | Contributing to an L1 support knowledge assistant using internal documents and database resources |
+| **RAG APIs** | Developing FastAPI endpoints for retrieval and LLM-powered question answering |
+| **Knowledge Ingestion** | Preparing PDF, PowerPoint, and database content; generating embeddings and indexing vectors in Qdrant |
+| **Semantic Retrieval** | Implementing vector search and reranking to supply relevant context to OpenAI GPT |
+| **Workflow Orchestration** | Using LangChain, LangGraph, and Pydantic for retrieval workflows and API validation |
 | **CDC Pipelines** | Designed and implemented real-time ingestion from 30+ systems |
 | **Microservices** | Developed 84+ Spring Boot services with Kafka Streams |
 | **Data Processing** | Handled 40M+ CDC records daily with validation & transformation |
@@ -648,7 +693,7 @@ timeline
 </p>
 
 <p align="center">
-  <i>Open to collaborations, opportunities, and conversations about Java, distributed systems, & banking technology!</i>
+  <i>Open to collaborations and opportunities in Generative AI, RAG applications, Python backend engineering, Java, distributed systems, and banking technology!</i>
 </p>
 
 <p align="center">
