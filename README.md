@@ -154,9 +154,9 @@ const vikrantPrasad = {
   <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,14,16,18,20&height=2&section=header" width="100%"/>
 </p>
 
-### 🤖 GenAI-Powered L1 Support Knowledge Assistant — RAG Architecture
+### 🤖 GenAI-Powered L1 Support Knowledge Assistant — Secure RAG Architecture
 
-The RAG application brings together internal knowledge sources and an LLM-powered question-answering workflow for banking L1 support teams.
+The RAG application brings together internal knowledge sources and an LLM-powered question-answering workflow for banking L1 support teams. The architecture separates **authentication (who the user is)** from **authorization (which information the user is allowed to access)**. Security checks are enforced by the backend before any protected content is retrieved or sent to the LLM.
 
 #### 1. Knowledge Ingestion & Indexing Flow
 
@@ -172,7 +172,7 @@ flowchart TD
         LOAD["Load & Extract Content"]
         CLEAN["Text Preparation"]
         CHUNK["Document Chunking"]
-        META["Attach Metadata"]
+        META["Attach Access Metadata"]
         EMBED["Generate Embeddings"]
     end
 
@@ -190,19 +190,61 @@ flowchart TD
     style VectorStore fill:#161b22,stroke:#e94560,color:#c9d1d9
 ```
 
-#### 2. Query-Time Retrieval & Answer Generation Flow
+Each indexed chunk should retain the access-control metadata needed by retrieval-time authorization, such as `tenant_id`, `customer_id` (where applicable), `policy_id`, `document_type`, `classification`, and `is_active`. Metadata is assigned and validated by trusted ingestion logic, not accepted from an end user at query time.
+
+#### 2. Authentication & Authorization Flow
 
 ```mermaid
 flowchart TD
-    USER["👤 L1 Support User"] --> API["FastAPI Endpoint"]
-    API --> VALIDATE["Pydantic Request Validation"]
-    VALIDATE --> QUERY["Prepare User Query"]
+    USER["👤 User / Support Agent"] --> LOGIN["Login through Identity Provider"]
+    LOGIN --> TOKEN["Access Token (OAuth2 / OIDC JWT)"]
+    TOKEN --> API["FastAPI Protected Endpoint"]
+    API --> VERIFY["Verify JWT Signature, Issuer, Audience & Expiry"]
+    VERIFY --> CLAIMS["Read Trusted Identity & Role Claims"]
+    CLAIMS --> AUTHZ["Authorization Service"]
+    AUTHZ --> POLICY["Check RBAC + ABAC / Ownership Rules"]
+    POLICY -->|Allowed| SCOPE["Build Server-Side Access Scope"]
+    POLICY -->|Denied| DENY["403 Forbidden"]
+    SCOPE --> RETRIEVAL["Authorized RAG Retrieval"]
+    DENY --> API
+
+    style USER fill:#161b22,stroke:#00d2ff,color:#c9d1d9
+    style VERIFY fill:#161b22,stroke:#533483,color:#c9d1d9
+    style AUTHZ fill:#161b22,stroke:#e94560,color:#c9d1d9
+    style DENY fill:#3b1d24,stroke:#e94560,color:#c9d1d9
+```
+
+**Authentication**
+- Users authenticate through the organization's identity provider.
+- The client sends an access token with each protected API request.
+- FastAPI validates the token signature and checks standard claims such as `iss`, `aud`, and `exp`.
+- The backend derives the subject, customer identity, tenant, and roles from verified token claims. It must not trust a customer ID or role supplied only in the request body.
+
+**Authorization**
+- Apply **RBAC** to check the user's role and permitted operations.
+- Apply **ABAC / ownership checks** to evaluate tenant, customer, policy ownership, document classification, and other access attributes.
+- Resolve the user's allowed customer/policy scope using trusted identity claims and the authoritative ownership/permission mapping.
+- Reject unauthorized requests before vector retrieval. Return `401 Unauthorized` for missing/invalid authentication and `403 Forbidden` when the authenticated user lacks permission.
+
+#### 3. Secure Query-Time Retrieval & Answer Generation
+
+```mermaid
+flowchart TD
+    USER["👤 Authenticated User"] --> API["FastAPI Endpoint"]
+    API --> JWT["JWT Verification"]
+    JWT --> AUTHZ["RBAC + ABAC Authorization"]
+    AUTHZ -->|Denied| FORBIDDEN["401 / 403 Response"]
+    AUTHZ -->|Allowed| SCOPE["Create Server-Side Qdrant Filter"]
+    SCOPE --> QUERY["Prepare User Query"]
     QUERY --> QEMBED["Generate Query Embedding"]
-    QEMBED --> SEARCH["Semantic Vector Search"]
+    QEMBED --> SEARCH["Vector Search + Metadata Filter"]
     SEARCH --> QDRANT[("Qdrant Vector Store")]
-    QDRANT --> RESULTS["Retrieved Knowledge Passages"]
-    RESULTS --> RERANK["Rerank Retrieved Results"]
-    RERANK --> CONTEXT["Build Context + Prompt"]
+    QDRANT --> RESULTS["Candidate Knowledge Passages"]
+    RESULTS --> CHECK["Post-Retrieval Permission Check"]
+    CHECK -->|Unauthorized content| DROP["Discard Restricted Passages"]
+    CHECK -->|Authorized content only| RERANK["Rerank Authorized Results"]
+    DROP --> RERANK
+    RERANK --> CONTEXT["Build Prompt with Authorized Context"]
     CONTEXT --> LLM["OpenAI GPT"]
     LLM --> RESPONSE["Context-Aware Answer"]
     RESPONSE --> API
@@ -219,38 +261,83 @@ flowchart TD
     LG -.-> LLM
 
     style USER fill:#161b22,stroke:#00d2ff,color:#c9d1d9
-    style API fill:#161b22,stroke:#533483,color:#c9d1d9
-    style QDRANT fill:#161b22,stroke:#e94560,color:#c9d1d9
-    style LLM fill:#161b22,stroke:#bc8cff,color:#c9d1d9
+    style AUTHZ fill:#161b22,stroke:#e94560,color:#c9d1d9
+    style QDRANT fill:#161b22,stroke:#533483,color:#c9d1d9
+    style CHECK fill:#161b22,stroke:#bc8cff,color:#c9d1d9
+    style LLM fill:#161b22,stroke:#00d2ff,color:#c9d1d9
+    style FORBIDDEN fill:#3b1d24,stroke:#e94560,color:#c9d1d9
 ```
 
-#### 3. Architecture Components
+**Critical security rule:** authorization filters are generated by the trusted backend from verified identity and permission data. They are applied as Qdrant payload filters as part of the search—not appended by the LLM and not supplied by the user. A second permission check is performed on retrieved passages before reranking and prompt construction. Only authorized context is sent to OpenAI GPT.
+
+#### 4. Example: Customer-Level Policy Isolation
+
+| Scenario | Authorization decision |
+|---|---|
+| Customer A asks about a policy mapped to Customer A | Allow retrieval if the verified identity and policy mapping grant access |
+| Customer A requests Customer B's policy | Deny; Customer B's content must not enter the LLM context |
+| User sends a different `customer_id` in the request body | Ignore it for authorization; derive identity from the verified token and trusted mapping |
+| Authenticated support agent requests a policy | Allow only if the agent's role and policy-level permissions authorize the access |
+| Token is missing, invalid, or expired | Reject with `401 Unauthorized` |
+| Token is valid but the requested resource is not permitted | Reject with `403 Forbidden` |
+
+Example Qdrant payload attributes used to scope retrieval:
+
+```json
+{
+  "tenant_id": "tenant_123",
+  "customer_id": "customer_456",
+  "policy_id": "policy_789",
+  "document_type": "policy_document",
+  "classification": "restricted",
+  "is_active": true
+}
+```
+
+The values above are illustrative. At runtime, the backend constructs the actual filter from verified claims and the authoritative permission mapping; it never copies an untrusted customer ID directly from the user's query.
+
+#### 5. Architecture Components
 
 | Layer | Technology / Component | Responsibility |
 |---|---|---|
+| Identity | Organization Identity Provider, OAuth2 / OIDC | Authenticate users and issue access tokens |
+| Token validation | FastAPI security middleware / JWT validation | Verify token signature, issuer, audience, and expiry |
+| Authorization | RBAC + ABAC / ownership mapping | Enforce role, tenant, customer, policy, and document permissions |
 | Knowledge sources | PDF, PowerPoint, database resources | Provide internal support knowledge |
 | Ingestion | Python | Load, extract, prepare, and chunk source content |
 | Embeddings | Embedding model | Convert document chunks and user queries into vectors |
-| Vector database | Qdrant | Store and retrieve vector representations |
-| API layer | FastAPI | Expose ingestion/retrieval and question-answering capabilities |
+| Vector database | Qdrant | Store vectors and access metadata; filter retrieval by authorized scope |
+| API layer | FastAPI | Expose protected ingestion/retrieval and question-answering capabilities |
 | Validation | Pydantic | Validate API request and response schemas |
 | Retrieval & orchestration | LangChain, LangGraph | Coordinate retrieval, prompt construction, and application workflows |
-| Relevance refinement | Reranking | Reorder retrieved passages by relevance |
-| Generation | OpenAI GPT | Generate answers grounded in retrieved context |
+| Relevance refinement | Reranking | Reorder only authorized retrieved passages by relevance |
+| Generation | OpenAI GPT | Generate answers using only the authorized retrieved context |
 
-#### 4. End-to-End RAG Workflow
+#### 6. Security Controls & Design Principles
+
+- **Least privilege:** grant only the minimum role and resource permissions required.
+- **Tenant and customer isolation:** scope every retrieval to the authenticated user's authorized tenant/customer/policy set.
+- **Filter before retrieval:** apply server-generated Qdrant payload filters during vector search.
+- **Defense in depth:** re-check permissions on retrieved records before they reach the reranker or LLM.
+- **No identity from prompts:** never use an LLM-extracted or user-supplied customer ID as proof of identity or permission.
+- **Conversation isolation:** bind conversation history, cached results, citations, and audit records to the authenticated user and authorized scope; do not share them across customers.
+- **Auditability:** record the authenticated subject, authorization outcome, resource scope, and request/correlation ID without logging access tokens or unnecessary sensitive content.
+- **Live data boundary:** use an authorized policy/business API for current transactional policy details; use RAG for knowledge documents and guidance rather than treating indexed chunks as the source of truth for live policy state.
+
+#### 7. End-to-End RAG Workflow
 
 1. **Ingestion:** Load knowledge from internal PDF files, PowerPoint presentations, and database resources.
-2. **Preparation:** Extract and prepare the content, split it into manageable chunks, and retain relevant metadata.
-3. **Embedding:** Generate vector embeddings for the prepared knowledge chunks.
-4. **Indexing:** Store the embeddings and associated content in Qdrant.
-5. **API request:** Receive a support question through a FastAPI endpoint and validate it with Pydantic.
-6. **Retrieval:** Convert the question into an embedding and perform semantic vector search against Qdrant.
-7. **Reranking:** Refine the retrieved passages so the most relevant context is prioritized.
-8. **Generation:** Build the prompt with the retrieved context and send it to OpenAI GPT.
-9. **Response:** Return a context-aware answer through the FastAPI backend to the L1 support application.
+2. **Preparation:** Extract and prepare content, split it into chunks, and retain trusted access metadata.
+3. **Embedding & indexing:** Generate embeddings and store vectors, content, and metadata in Qdrant.
+4. **Authentication:** User signs in through the identity provider and receives an access token.
+5. **Token validation:** FastAPI validates the token and derives trusted identity and role claims.
+6. **Authorization:** Backend checks RBAC, ABAC, and customer/policy ownership before retrieval.
+7. **Scoped retrieval:** Backend builds a Qdrant metadata filter from the authorized scope and performs semantic search.
+8. **Permission re-check:** Validate candidate passages again and discard anything outside the user's access scope.
+9. **Reranking & generation:** Rerank only authorized passages, construct the prompt, and send authorized context to OpenAI GPT.
+10. **Response & audit:** Return the answer and record the security-relevant audit event under the authenticated user's scope.
 
-> **Note:** This diagram reflects the technologies and workflow described in the project profile. It does not assume a cloud-managed ingestion service, message broker, authentication design, or deployment component that has not been specified.
+> **Implementation note:** This is the security architecture/design for the RAG workflow. The identity provider, token issuer, exact JWT claim names, permission-mapping store, and enforcement code should be documented with their actual implementation details before presenting them as deployed project components.
 
 ---
 
