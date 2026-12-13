@@ -154,6 +154,106 @@ const vikrantPrasad = {
   <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,14,16,18,20&height=2&section=header" width="100%"/>
 </p>
 
+### 🤖 GenAI-Powered L1 Support Knowledge Assistant — RAG Architecture
+
+The RAG application brings together internal knowledge sources and an LLM-powered question-answering workflow for banking L1 support teams.
+
+#### 1. Knowledge Ingestion & Indexing Flow
+
+```mermaid
+flowchart TD
+    subgraph Sources["📚 Enterprise Knowledge Sources"]
+        PDF["PDF Documents"]
+        PPT["PowerPoint Presentations"]
+        DB["Database Resources"]
+    end
+
+    subgraph Ingestion["⚙️ Python Ingestion Pipeline"]
+        LOAD["Load & Extract Content"]
+        CLEAN["Text Preparation"]
+        CHUNK["Document Chunking"]
+        META["Attach Metadata"]
+        EMBED["Generate Embeddings"]
+    end
+
+    subgraph VectorStore["🧬 Vector Database"]
+        QDRANT[("Qdrant Vector Store")]
+    end
+
+    PDF --> LOAD
+    PPT --> LOAD
+    DB --> LOAD
+    LOAD --> CLEAN --> CHUNK --> META --> EMBED --> QDRANT
+
+    style Sources fill:#161b22,stroke:#00d2ff,color:#c9d1d9
+    style Ingestion fill:#161b22,stroke:#533483,color:#c9d1d9
+    style VectorStore fill:#161b22,stroke:#e94560,color:#c9d1d9
+```
+
+#### 2. Query-Time Retrieval & Answer Generation Flow
+
+```mermaid
+flowchart TD
+    USER["👤 L1 Support User"] --> API["FastAPI Endpoint"]
+    API --> VALIDATE["Pydantic Request Validation"]
+    VALIDATE --> QUERY["Prepare User Query"]
+    QUERY --> QEMBED["Generate Query Embedding"]
+    QEMBED --> SEARCH["Semantic Vector Search"]
+    SEARCH --> QDRANT[("Qdrant Vector Store")]
+    QDRANT --> RESULTS["Retrieved Knowledge Passages"]
+    RESULTS --> RERANK["Rerank Retrieved Results"]
+    RERANK --> CONTEXT["Build Context + Prompt"]
+    CONTEXT --> LLM["OpenAI GPT"]
+    LLM --> RESPONSE["Context-Aware Answer"]
+    RESPONSE --> API
+    API --> USER
+
+    subgraph Orchestration["🔗 Application Orchestration"]
+        LC["LangChain Components"]
+        LG["LangGraph Workflow"]
+    end
+
+    LC -.-> SEARCH
+    LC -.-> CONTEXT
+    LG -.-> API
+    LG -.-> LLM
+
+    style USER fill:#161b22,stroke:#00d2ff,color:#c9d1d9
+    style API fill:#161b22,stroke:#533483,color:#c9d1d9
+    style QDRANT fill:#161b22,stroke:#e94560,color:#c9d1d9
+    style LLM fill:#161b22,stroke:#bc8cff,color:#c9d1d9
+```
+
+#### 3. Architecture Components
+
+| Layer | Technology / Component | Responsibility |
+|---|---|---|
+| Knowledge sources | PDF, PowerPoint, database resources | Provide internal support knowledge |
+| Ingestion | Python | Load, extract, prepare, and chunk source content |
+| Embeddings | Embedding model | Convert document chunks and user queries into vectors |
+| Vector database | Qdrant | Store and retrieve vector representations |
+| API layer | FastAPI | Expose ingestion/retrieval and question-answering capabilities |
+| Validation | Pydantic | Validate API request and response schemas |
+| Retrieval & orchestration | LangChain, LangGraph | Coordinate retrieval, prompt construction, and application workflows |
+| Relevance refinement | Reranking | Reorder retrieved passages by relevance |
+| Generation | OpenAI GPT | Generate answers grounded in retrieved context |
+
+#### 4. End-to-End RAG Workflow
+
+1. **Ingestion:** Load knowledge from internal PDF files, PowerPoint presentations, and database resources.
+2. **Preparation:** Extract and prepare the content, split it into manageable chunks, and retain relevant metadata.
+3. **Embedding:** Generate vector embeddings for the prepared knowledge chunks.
+4. **Indexing:** Store the embeddings and associated content in Qdrant.
+5. **API request:** Receive a support question through a FastAPI endpoint and validate it with Pydantic.
+6. **Retrieval:** Convert the question into an embedding and perform semantic vector search against Qdrant.
+7. **Reranking:** Refine the retrieved passages so the most relevant context is prioritized.
+8. **Generation:** Build the prompt with the retrieved context and send it to OpenAI GPT.
+9. **Response:** Return a context-aware answer through the FastAPI backend to the L1 support application.
+
+> **Note:** This diagram reflects the technologies and workflow described in the project profile. It does not assume a cloud-managed ingestion service, message broker, authentication design, or deployment component that has not been specified.
+
+---
+
 ### 🔹 Real-Time CDC Data Pipeline — 40M+ Records/Day
 
 ```mermaid
